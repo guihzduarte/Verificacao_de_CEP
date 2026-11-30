@@ -1,14 +1,11 @@
-// Coordenadas de referência da Uninassau (Exemplo: Campus Doroteias - Fortaleza/CE)
-// Você pode alterar lat e lon caso queira usar outro campus da Uninassau
 const UNINASSAU_ORIGEM = {
   lat: -3.7460,
   lon: -38.5085
 };
 
-// Parâmetros estimados de tarifa do Uber Moto
-const TARIFA_BASE = 3.50;    // Valor inicial da corrida (R$)
-const PRECO_POR_KM = 1.35;   // Valor cobrado por km rodado (R$)
-const TARIFA_MINIMA = 5.00;  // Valor mínimo da corrida (R$)
+const TARIFA_BASE = 3.50;    
+const PRECO_POR_KM = 1.35;   
+const TARIFA_MINIMA = 5.00;  
 
 const form = document.getElementById('form-cep');
 const inputCep = document.getElementById('cep');
@@ -16,7 +13,6 @@ const btnCalcular = document.getElementById('btn-calcular');
 const statusBox = document.getElementById('mensagem-status');
 const resultadoBox = document.getElementById('resultado');
 
-// Formata o CEP automaticamente enquanto o usuário digita (00000-000)
 inputCep.addEventListener('input', (e) => {
   let valor = e.target.value.replace(/\D/g, '');
   if (valor.length > 5) {
@@ -38,16 +34,13 @@ form.addEventListener('submit', async (e) => {
   iniciarCarregamento();
 
   try {
-    // 1. Consulta a API pública ViaCEP
+    
     const dadosCep = await buscarEnderecoPorCep(cepLimpo);
 
-    // 2. Obtém latitude e longitude do endereço usando OpenStreetMap (Nominatim)
     const destinoCoords = await obterCoordenadas(dadosCep);
 
-    // 3. Calcula a distância pela rota real (OSRM) ou em linha reta como alternativa
     const distanciaKm = await calcularDistanciaKm(UNINASSAU_ORIGEM, destinoCoords);
 
-    // 4. Calcula o preço do frete baseado no Uber Moto
     const precoFrete = calcularPrecoUberMoto(distanciaKm);
 
     exibirResultado(dadosCep, distanciaKm, precoFrete);
@@ -88,7 +81,6 @@ async function obterCoordenadas(dadosCep) {
     };
   }
 
-  // Fallback: busca apenas pela cidade/estado caso a rua não esteja mapeada
   const queryCidade = encodeURIComponent(`${dadosCep.localidade}, ${dadosCep.uf}, Brasil`);
   const respCidade = await fetch(`https://openstreetmap.org{queryCidade}&limit=1`);
   const resCidade = await respCidade.json();
@@ -105,19 +97,19 @@ async function obterCoordenadas(dadosCep) {
 
 async function calcularDistanciaKm(origem, destino) {
   try {
-    // API pública OSRM para distância real de trajeto
+  
     const url = `https://project-osrm.org{origem.lon},${origem.lat};${destino.lon},${destino.lat}?overview=false`;
     const resposta = await fetch(url);
     const dados = await resposta.json();
 
     if (dados.code === 'Ok' && dados.routes.length > 0) {
-      return dados.routes[0].distance / 1000; // Converte metros para km
+      return dados.routes[0].distance / 1000; 
     }
   } catch (e) {
     console.warn('Falha na rota OSRM, usando cálculo geográfico direto.');
   }
 
-  // Fallback: Fórmula de Haversine (distância em linha reta * fator de correção urbana)
+ 
   const R = 6371;
   const dLat = ((destino.lat - origem.lat) * Math.PI) / 180;
   const dLon = ((destino.lon - origem.lon) * Math.PI) / 180;
